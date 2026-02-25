@@ -1,10 +1,12 @@
 import { taskService } from "../services/task.service.js";
+import { AppError } from "../utils/appError.js";
+import { successResponse } from "../utils/response.js";
 
 export const taskController = {
   getAll(req, res, next) {
     try {
       const tasks = taskService.getAll();
-      res.json(tasks);
+      return successResponse(res, tasks);
     } catch (error) {
       next(error);
     }
@@ -16,10 +18,10 @@ export const taskController = {
       const task = taskService.getById(id);
 
       if (!task) {
-        return res.status(404).json({ message: "Task not found" });
+        throw new AppError("Task not found", 404);
       }
 
-      res.json(task);
+      return successResponse(res, task);
     } catch (error) {
       next(error);
     }
@@ -30,11 +32,11 @@ export const taskController = {
       const { title } = req.body;
 
       if (!title) {
-        return res.status(400).json({ message: "Title is required" });
+        throw new AppError("Title is required", 400);
       }
 
       const newTask = taskService.create(title);
-      res.status(201).json(newTask);
+      return successResponse(res, newTask, 201);
     } catch (error) {
       next(error);
     }
@@ -46,10 +48,10 @@ export const taskController = {
       const deleted = taskService.delete(id);
 
       if (!deleted) {
-        return res.status(404).json({ message: "Task not found" });
+        throw new AppError("Task not found", 404);
       }
 
-      res.json(deleted);
+      return successResponse(res, deleted);
     } catch (error) {
       next(error);
     }
