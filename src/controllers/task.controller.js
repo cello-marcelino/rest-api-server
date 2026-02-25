@@ -56,4 +56,21 @@ export const taskController = {
       next(error);
     }
   },
+
+  update(req, res, next) {
+    try {
+      const id = Number(req.params.id);
+      const { title } = req.body;
+
+      const updated = taskService.update(id, title);
+
+      if (!updated) {
+        throw new AppError("Task not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      return successResponse(res, updated);
+    } catch (error) {
+      next(error);
+    }
+  },
 };
