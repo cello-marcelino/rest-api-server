@@ -1,76 +1,54 @@
 import { taskService } from "../services/task.service.js";
 import { AppError } from "../utils/appError.js";
 import { successResponse } from "../utils/response.js";
+import { HTTP_STATUS } from "../constants/httpStatus.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const taskController = {
-  getAll(req, res, next) {
-    try {
-      const tasks = taskService.getAll();
-      return successResponse(res, tasks);
-    } catch (error) {
-      next(error);
+  getAll: asyncHandler(async (req, res) => {
+    const tasks = taskService.getAll();
+    return successResponse(res, tasks);
+  }),
+
+  getById: asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const task = taskService.getById(id);
+
+    if (!task) {
+      throw new AppError("Task not found", HTTP_STATUS.NOT_FOUND);
     }
-  },
 
-  getById(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-      const task = taskService.getById(id);
+    return successResponse(res, task);
+  }),
 
-      if (!task) {
-        throw new AppError("Task not found", 404);
-      }
+  create: asyncHandler(async (req, res) => {
+    const { title } = req.body;
 
-      return successResponse(res, task);
-    } catch (error) {
-      next(error);
+    const newTask = taskService.create(title);
+    return successResponse(res, newTask, HTTP_STATUS.CREATED);
+  }),
+
+  update: asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const { title } = req.body;
+
+    const updated = taskService.update(id, title);
+
+    if (!updated) {
+      throw new AppError("Task not found", HTTP_STATUS.NOT_FOUND);
     }
-  },
 
-  create(req, res, next) {
-    try {
-      const { title } = req.body;
+    return successResponse(res, updated);
+  }),
 
-      if (!title) {
-        throw new AppError("Title is required", 400);
-      }
+  delete: asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const deleted = taskService.delete(id);
 
-      const newTask = taskService.create(title);
-      return successResponse(res, newTask, 201);
-    } catch (error) {
-      next(error);
+    if (!deleted) {
+      throw new AppError("Task not found", HTTP_STATUS.NOT_FOUND);
     }
-  },
 
-  delete(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-      const deleted = taskService.delete(id);
-
-      if (!deleted) {
-        throw new AppError("Task not found", 404);
-      }
-
-      return successResponse(res, deleted);
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  update(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-      const { title } = req.body;
-
-      const updated = taskService.update(id, title);
-
-      if (!updated) {
-        throw new AppError("Task not found", HTTP_STATUS.NOT_FOUND);
-      }
-
-      return successResponse(res, updated);
-    } catch (error) {
-      next(error);
-    }
-  },
+    return successResponse(res, deleted);
+  }),
 };
